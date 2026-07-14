@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-interface PastLifeRecord {
+interface PastLifeFacts {
   being: string;
   era: string;
   deathCause: string;
@@ -12,17 +12,19 @@ interface PastLifeRecord {
 
 interface ApiResponse {
   name: string;
-  record: PastLifeRecord;
   category: string;
+  nuance: { label: string; emoji: string };
+  facts: PastLifeFacts;
+  story: string;
   error?: string;
 }
 
-const FIELD_LABELS: { key: keyof PastLifeRecord; label: string; icon: string }[] = [
-  { key: "being", label: "전생의 직업 또는 존재", icon: "🧬" },
-  { key: "era", label: "시대", icon: "🕰️" },
-  { key: "deathCause", label: "사인", icon: "🕯️" },
-  { key: "achievement", label: "전생의 업적", icon: "🏆" },
-  { key: "remembrance", label: "사람들은 전생의 나를 어떻게 기억하는가", icon: "💫" },
+const FACT_LABELS: { key: keyof PastLifeFacts; label: string }[] = [
+  { key: "being", label: "전생의 직업 또는 존재" },
+  { key: "era", label: "시대" },
+  { key: "deathCause", label: "사인" },
+  { key: "achievement", label: "전생의 업적" },
+  { key: "remembrance", label: "사람들의 기억" },
 ];
 
 export default function Home() {
@@ -31,8 +33,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function fetchPastLife() {
     const trimmed = name.trim();
     if (!trimmed || loading) return;
 
@@ -64,10 +65,17 @@ export default function Home() {
       <p className="subtitle">
         이름을 알려주세요.
         <br />
-        150가지 전생 기록부에서 당신의 전생을 찾아드립니다.
+        150가지 전생 기록부에서 당신의 전생을 찾아,
+        <br />
+        매번 다른 뉘앙스로 들려드립니다.
       </p>
 
-      <form onSubmit={handleSubmit}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          fetchPastLife();
+        }}
+      >
         <input
           type="text"
           value={name}
@@ -77,29 +85,47 @@ export default function Home() {
           autoFocus
         />
         <button type="submit" disabled={loading || !name.trim()}>
-          {loading ? "점치는 중..." : "전생 보기"}
+          {loading ? "집필 중..." : "전생 보기"}
         </button>
       </form>
 
-      {loading && <p className="loading">🕯️ 전생 기록부를 펼치는 중...</p>}
+      {loading && <p className="loading">🖋️ 봉봉 작가가 전생을 집필하는 중...</p>}
       {error && <p className="error">{error}</p>}
 
       {result && (
         <div className="result">
           <div className="record-header">
-            <span className="record-name">{result.name}</span> 님의 전생 기록
+            <span className="record-name">{result.name}</span> 님의 전생
             <span className="record-category">{result.category}</span>
+            <span className="record-nuance">
+              {result.nuance.emoji} {result.nuance.label}
+            </span>
           </div>
-          <ol className="record-list">
-            {FIELD_LABELS.map(({ key, label, icon }, i) => (
-              <li key={key} className="record-item">
-                <div className="record-label">
-                  {i + 1}. {icon} {label}
-                </div>
-                <div className="record-value">{result.record[key]}</div>
-              </li>
-            ))}
-          </ol>
+
+          <p className="story">{result.story}</p>
+
+          <details className="facts">
+            <summary>📜 전생 기록부 원문 보기</summary>
+            <ul>
+              {FACT_LABELS.map(({ key, label }, i) => (
+                <li key={key}>
+                  <span className="fact-label">
+                    {i + 1}. {label}
+                  </span>
+                  <span className="fact-value">{result.facts[key]}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+
+          <button
+            type="button"
+            className="retry"
+            onClick={fetchPastLife}
+            disabled={loading}
+          >
+            🎲 같은 전생, 다른 뉘앙스로 다시 듣기
+          </button>
         </div>
       )}
     </main>

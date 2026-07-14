@@ -120,22 +120,59 @@ button:disabled {
   color: #d9c8ff;
 }
 
-.record-list {
+.record-nuance {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 215, 111, 0.2);
+  color: #ffe6a3;
+}
+
+.story {
+  font-size: 1.05rem;
+  line-height: 2;
+  white-space: pre-wrap;
+}
+
+.facts {
+  margin-top: 22px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.2);
+  padding-top: 16px;
+}
+
+.facts summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: #c9b8ec;
+  user-select: none;
+}
+
+.facts ul {
   list-style: none;
+  margin-top: 14px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 10px;
 }
 
-.record-label {
-  font-size: 0.88rem;
+.fact-label {
+  display: block;
+  font-size: 0.82rem;
   font-weight: 700;
   color: #c9b8ec;
-  margin-bottom: 4px;
 }
 
-.record-value {
-  font-size: 1.02rem;
+.fact-value {
+  font-size: 0.95rem;
+}
+
+.retry {
+  margin-top: 24px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f3eefc;
+  border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 .error {
